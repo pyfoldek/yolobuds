@@ -139,7 +139,7 @@ private fun RowScope.Charge(name: String, cell: Cell?) {
     val c = MaterialTheme.colorScheme
     val low = cell != null && !cell.charging && cell.level <= 20
     Column(
-        Modifier.weight(1f).clip(LocalForm.current.shape(26)).background(if (low) c.errorContainer else c.surface).padding(horizontal = 14.dp, vertical = 12.dp),
+        Modifier.weight(1f).clip(LocalForm.current.shape(26)).background(if (low) c.errorContainer else c.surface).padding(horizontal = 10.dp, vertical = 12.dp),
         Arrangement.spacedBy(2.dp),
     ) {
         val ink = if (low) c.onErrorContainer else c.onSurface

@@ -172,7 +172,7 @@ fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, onClick: 
     Box(
         modifier.springy(source).clip(androidx.compose.foundation.shape.RoundedCornerShape(corner.coerceAtLeast(0.dp))).background(color)
             .clickable(source, null, role = Role.RadioButton, onClick = onClick)
-            .defaultMinSize(minHeight = 48.dp).padding(horizontal = 18.dp),
+            .defaultMinSize(minHeight = 48.dp).padding(horizontal = 6.dp),
         Alignment.Center,
     ) { Text(text, color = if (chosen) c.onPrimary else c.onSurface, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
 }
@@ -193,7 +193,7 @@ fun BigButton(
     Row(
         modifier.springy(source).clip(LocalForm.current.shape(24)).background(back)
             .clickable(source, null, enabled, role = Role.Button, onClick = onClick)
-            .heightIn(min = 60.dp).padding(horizontal = 22.dp),
+            .heightIn(min = 60.dp).padding(horizontal = 10.dp),
         Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         Alignment.CenterVertically,
     ) {

@@ -89,7 +89,7 @@ data class Curve(val name: String, val levels: List<Int>) {
     companion object {
         val builtIn = listOf(
             Curve("Ровно", List(10) { 0 }),
-            Curve("Глубокий бас", listOf(6, 5, 3, 1, 0, 0, 0, 0, 0, 0)),
+            Curve("Мощный бас", listOf(6, 5, 3, 1, 0, 0, 0, 0, 0, 0)),
             Curve("Улыбка", listOf(4, 3, 1, 0, -1, -1, 0, 2, 3, 4)),
             Curve("Подкаст", listOf(-4, -3, -1, 1, 3, 4, 3, 1, -1, -2)),
             Curve("Ясность", listOf(-1, -1, 0, 0, 1, 2, 4, 4, 3, 2)),
