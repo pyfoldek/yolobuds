@@ -1,0 +1,46 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
+          YOLOBUDS_KEYSTORE: ${{ runner.temp }}/yolobuds.jks
+          YOLOBUDS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE"
+          echo "$KEYSTORE" | base64 -d > "$YOLOBUDS_KEYSTORE"
+          ./gradlew :app:testDebugUnitTest :app:assembleRelease --console=plain
+          cp app/build/outputs/apk/release/app-release.apk YoloBuds.apk
+      - name: Look into the APK
+        run: |
+          TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$TOOLS/apksigner" verify --print-certs YoloBuds.apk
+          "$TOOLS/aapt2" dump permissions YoloBuds.apk | tee permissions.txt
+          ! grep -q 'android.permission.INTERNET' permissions.txt
+          ls -l YoloBuds.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: YoloBuds, path: YoloBuds.apk, if-no-files-found: error }
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mv YoloBuds.apk "YoloBuds-${GITHUB_REF_NAME#v}.apk"
+          sha256sum YoloBuds-*.apk
+          gh release create "$GITHUB_REF_NAME" YoloBuds-*.apk --title "YoloBuds ${GITHUB_REF_NAME#v}" --notes-file NOTES.md

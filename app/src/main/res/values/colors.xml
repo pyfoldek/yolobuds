@@ -1,0 +1,10 @@
+<resources>
+    <color name="icon">#4F378B</color>
+    <color name="back">#F2EDF7</color>
+    <color name="widget_back">#F7F2FA</color>
+    <color name="widget_key">#E6E0E9</color>
+    <color name="widget_key_on">#6750A4</color>
+    <color name="widget_ink">#1D1B20</color>
+    <color name="widget_soft">#49454F</color>
+    <color name="widget_on_ink">#FFFFFF</color>
+</resources>
