@@ -10,8 +10,8 @@ android {
         applicationId = "org.pyfold.yolobuds"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.2.0"
     }
     val keystore = System.getenv("YOLOBUDS_KEYSTORE")
     if (!keystore.isNullOrEmpty()) {

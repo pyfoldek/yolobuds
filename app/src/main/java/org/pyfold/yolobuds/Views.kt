@@ -1,5 +1,7 @@
 package org.pyfold.yolobuds
 
+import org.pyfold.yolobuds.design.DesignGroup
+import org.pyfold.yolobuds.design.slab
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -77,7 +79,7 @@ private fun span(minutes: Int) = if (minutes < 60) "$minutes мин" else "${min
 fun HomeScreen(s: Buds) = Tab(s.name) {
     val c = MaterialTheme.colorScheme
     val form = LocalForm.current
-    Column(Modifier.fillMaxWidth().clip(form.shape(36)).background(c.primaryContainer)) {
+    Column(Modifier.fillMaxWidth().slab(form.shape(36), c.primaryContainer)) {
         BudsArt(Modifier.fillMaxWidth().height(250.dp), s.mode, s.ready, c.primary)
         if (s.ready) Row(Modifier.fillMaxWidth().padding(10.dp), Arrangement.spacedBy(8.dp)) {
             Charge("Левый", s.left)
@@ -139,7 +141,7 @@ private fun RowScope.Charge(name: String, cell: Cell?) {
     val c = MaterialTheme.colorScheme
     val low = cell != null && !cell.charging && cell.level <= 20
     Column(
-        Modifier.weight(1f).clip(LocalForm.current.shape(26)).background(if (low) c.errorContainer else c.surface).padding(horizontal = 10.dp, vertical = 12.dp),
+        Modifier.weight(1f).slab(LocalForm.current.shape(26), if (low) c.errorContainer else c.surface).padding(horizontal = 10.dp, vertical = 12.dp),
         Arrangement.spacedBy(2.dp),
     ) {
         val ink = if (low) c.onErrorContainer else c.onSurface
@@ -148,8 +150,8 @@ private fun RowScope.Charge(name: String, cell: Cell?) {
             Text(if (cell == null) "нет" else "${cell.level} %", color = ink, style = MaterialTheme.typography.titleLarge, maxLines = 1)
             if (cell?.charging == true) Glyph(R.drawable.ic_bolt, tint = c.primary, size = 20.dp)
         }
-        Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(8.dp).clip(CircleShape).background(ink.copy(alpha = 0.14f))) {
-            Box(Modifier.fillMaxWidth((cell?.level ?: 0) / 100f).fillMaxHeight().clip(CircleShape).background(if (low) c.error else c.primary))
+        Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(8.dp).slab(CircleShape, ink.copy(alpha = 0.14f))) {
+            Box(Modifier.fillMaxWidth((cell?.level ?: 0) / 100f).fillMaxHeight().slab(CircleShape, if (low) c.error else c.primary))
         }
     }
 }
@@ -158,7 +160,7 @@ private fun RowScope.Charge(name: String, cell: Cell?) {
 private fun Modes(s: Buds) {
     val c = MaterialTheme.colorScheme
     val view = LocalView.current
-    Column(Modifier.fillMaxWidth().clip(LocalForm.current.shape(36)).background(c.surfaceContainer).padding(8.dp)) {
+    Column(Modifier.fillMaxWidth().slab(LocalForm.current.shape(36), c.surfaceContainer).padding(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (m in Mode.entries) {
                 val on = s.mode == m
@@ -167,7 +169,7 @@ private fun Modes(s: Buds) {
                 val ink by animateColorAsState(if (on) c.onPrimary else c.onSurface, Motion.fade(), label = "ink")
                 val corner by animateDpAsState(LocalForm.current.corner(if (on) 44 else 28), Motion.move(), label = "corner")
                 Column(
-                    Modifier.weight(1f).springy(source, 0.93f).height(112.dp).clip(RoundedCornerShape(corner.coerceAtLeast(0.dp))).background(back)
+                    Modifier.weight(1f).springy(source, 0.93f).height(112.dp).slab(RoundedCornerShape(corner.coerceAtLeast(0.dp)), back)
                         .clickable(source, null, role = Role.RadioButton) {
                             if (Prefs.buzz) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             Ear.mode(m)
@@ -201,7 +203,7 @@ private fun Scenes() {
         scenes.forEachIndexed { i, scene ->
             val source = remember { MutableInteractionSource() }
             Column(
-                Modifier.springy(source).width(124.dp).clip(LocalForm.current.shape(28)).background(c.secondaryContainer)
+                Modifier.springy(source).width(124.dp).slab(LocalForm.current.shape(28), c.secondaryContainer)
                     .combinedClickable(source, null, onLongClickLabel = "Изменить", onLongClick = { Sheets.show { SceneSheet(i) } }) { scene.apply(); Said.say(scene.name) }
                     .padding(16.dp),
                 Arrangement.spacedBy(14.dp),
@@ -234,7 +236,7 @@ private fun SceneSheet(at: Int) {
         Scene.icons.forEachIndexed { i, id ->
             val on = icon == i
             Box(
-                Modifier.weight(1f).height(56.dp).clip(LocalForm.current.shape(if (on) 26 else 18)).background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
+                Modifier.weight(1f).height(56.dp).slab(LocalForm.current.shape(if (on) 26 else 18), if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
                     .clickable(role = Role.RadioButton) { icon = i }.semantics { contentDescription = "Значок ${i + 1}"; selected = on },
                 Alignment.Center,
             ) { Glyph(id, tint = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) }
@@ -263,7 +265,7 @@ private fun Music(s: Buds) {
         onDispose { context.unregisterReceiver(r) }
     }
     val playing by Engine.playing.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxWidth().clip(LocalForm.current.shape(36)).background(c.surfaceContainer).padding(10.dp), Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().slab(LocalForm.current.shape(36), c.surfaceContainer).padding(10.dp), Arrangement.spacedBy(8.dp)) {
         Fill("Громкость", volume, R.drawable.ic_volume_up) { Engine.volume(it); volume = Engine.volume() }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BigButton("Назад", Modifier.weight(1f), quiet = true) { Engine.press(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
@@ -426,7 +428,7 @@ fun FindScreen(s: Buds) = Page("Найти") {
     NeedBuds(s)
     if (!s.ready) return@Page
     DisposableEffect(Unit) { onDispose { if (Ear.state.value.finding != 0) Ear.find(0) } }
-    Column(Modifier.fillMaxWidth().clip(LocalForm.current.shape(28)).background(c.errorContainer).padding(20.dp)) {
+    Column(Modifier.fillMaxWidth().slab(LocalForm.current.shape(28), c.errorContainer).padding(20.dp)) {
         Text("Сними наушники", color = c.onErrorContainer, style = MaterialTheme.typography.titleLarge)
         Text("Сигнал громкий и может повредить слух", color = c.onErrorContainer, style = MaterialTheme.typography.bodyLarge)
     }
@@ -449,14 +451,14 @@ fun ListenScreen(s: Buds) = Page("Прослушивание") {
     val c = MaterialTheme.colorScheme
     val week = remember(Prefs.listened) { Engine.week() }
     val most = week.maxOf { it.second }.coerceAtLeast(60)
-    Column(Modifier.fillMaxWidth().clip(LocalForm.current.shape(36)).background(c.surfaceContainer).padding(20.dp), Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth().slab(LocalForm.current.shape(36), c.surfaceContainer).padding(20.dp), Arrangement.spacedBy(4.dp)) {
         Text(span(week.last().second), style = MaterialTheme.typography.displaySmall)
         Text("сегодня, за неделю ${span(week.sumOf { it.second })}", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
         Row(Modifier.fillMaxWidth().padding(top = 16.dp).height(190.dp), Arrangement.spacedBy(8.dp), Alignment.Bottom) {
             week.forEachIndexed { i, (day, min) ->
                 Column(Modifier.weight(1f).fillMaxHeight().semantics(true) { contentDescription = "${day.dayOfMonth}: ${span(min)}" }, Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
                     Box(Modifier.weight(1f).fillMaxWidth(), Alignment.BottomCenter) {
-                        Box(Modifier.fillMaxWidth().fillMaxHeight((min.toFloat() / most).coerceAtLeast(0.05f)).clip(LocalForm.current.shape(14)).background(if (i == 6) c.primary else c.primaryContainer))
+                        Box(Modifier.fillMaxWidth().fillMaxHeight((min.toFloat() / most).coerceAtLeast(0.05f)).slab(LocalForm.current.shape(14), if (i == 6) c.primary else c.primaryContainer))
                     }
                     Text(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("ru")), color = c.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                 }
@@ -476,17 +478,18 @@ private val palette = listOf(0xFF6750A4, 0xFF3F5BD9, 0xFF0277BD, 0xFF00796B, 0xF
 fun LookScreen() = Page("Оформление") {
     val host = LocalHost.current
     val c = MaterialTheme.colorScheme
-    BudsArt(Modifier.fillMaxWidth().height(200.dp).clip(LocalForm.current.shape(36)).background(c.primaryContainer), Mode.Anc, true, c.primary)
+    BudsArt(Modifier.fillMaxWidth().height(200.dp).slab(LocalForm.current.shape(36), c.primaryContainer), Mode.Anc, true, c.primary)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         BigButton("Своё фото", Modifier.weight(1f), R.drawable.ic_photo_camera, onClick = host::askPhoto)
         if (Photo.now != null) BigButton("Вернуть", Modifier.weight(1f), R.drawable.ic_restart_alt, quiet = true) { Photo.drop(host); Prefs.ownPhoto = false }
     }
+    DesignGroup()
     Group(title = "Цвет") {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
             palette.forEachIndexed { i, v ->
                 val on = !Prefs.system && Prefs.seed == v
                 Box(
-                    Modifier.size(56.dp).clip(LocalForm.current.shape(if (on) 28 else 18)).background(Color(v))
+                    Modifier.size(56.dp).slab(LocalForm.current.shape(if (on) 28 else 18), Color(v))
                         .clickable(role = Role.RadioButton) { Prefs.system = false; Prefs.seed = v }.semantics { contentDescription = "Цвет ${i + 1}"; selected = on },
                     Alignment.Center,
                 ) { if (on) Glyph(R.drawable.ic_check, tint = Color.White, size = 30.dp) }
@@ -526,7 +529,7 @@ fun LogScreen() = Page("Диагностика") {
         }
         BigButton("Спросить", Modifier.weight(1f), R.drawable.ic_restart_alt, quiet = true, onClick = Ear::refresh)
     }
-    Column(Modifier.fillMaxWidth().clip(LocalForm.current.shape(28)).background(c.surfaceContainer).padding(16.dp), Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth().slab(LocalForm.current.shape(28), c.surfaceContainer).padding(16.dp), Arrangement.spacedBy(4.dp)) {
         if (log.isEmpty()) Text("Пока пусто", style = MaterialTheme.typography.bodyLarge)
         for (l in log.takeLast(120)) Text(l, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
     }

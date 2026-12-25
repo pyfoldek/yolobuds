@@ -1,5 +1,7 @@
 package org.pyfold.yolobuds
 
+import org.pyfold.yolobuds.design.Wall
+import org.pyfold.yolobuds.design.slab
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
@@ -117,7 +119,11 @@ object Said {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Root(host: MainActivity) = CompositionLocalProvider(LocalHost provides host) {
+fun Root(host: MainActivity) = Wall(Nav.top.toString().substringBefore('(').substringBefore('@').substringAfterLast('.')) { Rooms(host) }
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun Rooms(host: MainActivity) = CompositionLocalProvider(LocalHost provides host) {
     val c = MaterialTheme.colorScheme
     val s by Ear.state.collectAsStateWithLifecycle()
     val refused by Ear.refused.collectAsStateWithLifecycle()
@@ -190,7 +196,7 @@ fun Tab(title: String, content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun Page(title: String, content: @Composable ColumnScope.() -> Unit) {
+fun Page(title: String, content: @Composable ColumnScope.() -> Unit) = Wall(title) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             RoundButton(R.drawable.ic_arrow_back, "Назад", onClick = Nav::back)
@@ -229,7 +235,7 @@ fun Fill(label: String, value: Int, @DrawableRes icon: Int, modifier: Modifier =
     fun at(x: Float, width: Int) = ((range.first + (x / width).coerceIn(0f, 1f) * (range.last - range.first)) / step).roundToInt() * step
     val corner = LocalForm.current.corner(22)
     Row(
-        modifier.fillMaxWidth().height(60.dp).clip(LocalForm.current.shape(22)).background(c.surfaceContainerHighest)
+        modifier.fillMaxWidth().height(60.dp).slab(LocalForm.current.shape(22), c.surfaceContainerHighest)
             .drawBehind {
                 val part = (now - range.first).toFloat() / (range.last - range.first)
                 if (part > 0f) drawRoundRect(c.primaryContainer, size = Size((size.width * part).coerceAtLeast(corner.toPx() * 2), size.height), cornerRadius = CornerRadius(corner.toPx()))
@@ -300,7 +306,7 @@ fun CurveEditor(levels: List<Int>, enabled: Boolean, done: (List<Int>) -> Unit) 
             Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
                 Text(if (l > 0) "+$l" else "$l", color = if (l == 0) c.onSurfaceVariant else c.primary, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 Box(
-                    Modifier.weight(1f).fillMaxWidth().clip(LocalForm.current.shape(12)).background(c.surfaceContainerHighest)
+                    Modifier.weight(1f).fillMaxWidth().slab(LocalForm.current.shape(12), c.surfaceContainerHighest)
                         .drawBehind {
                             val h = size.height * ((l + 6) / 12f).coerceAtLeast(0.09f)
                             drawRoundRect(if (enabled) c.primary else c.outline, Offset(0f, size.height - h), Size(size.width, h), CornerRadius(round.toPx()))
@@ -336,7 +342,7 @@ private fun Bottom(modifier: Modifier) {
             if (it) {
                 val shape = LocalForm.current.shape(36)
                 Row(
-                    Modifier.widthIn(max = 560.dp).fillMaxWidth().shadow(10.dp, shape).clip(shape).background(c.surfaceContainerHigh).padding(6.dp),
+                    Modifier.widthIn(max = 560.dp).fillMaxWidth().slab(shape, c.surfaceContainerHigh).padding(6.dp),
                     Arrangement.SpaceBetween, Alignment.CenterVertically,
                 ) {
                     TabButton(R.drawable.ic_headphones, "Наушники", Screen.Home)
@@ -357,7 +363,7 @@ private fun RowScope.TabButton(@DrawableRes icon: Int, text: String, to: Screen)
     val back by animateColorAsState(if (on) c.primaryContainer else c.primaryContainer.copy(alpha = 0f), Motion.fade(), label = "back")
     val ink = if (on) c.onPrimaryContainer else c.onSurfaceVariant
     Column(
-        Modifier.weight(1f).springy(source, 0.92f).clip(LocalForm.current.shape(30)).background(back)
+        Modifier.weight(1f).springy(source, 0.92f).slab(LocalForm.current.shape(30), back)
             .clickable(source, null, role = Role.Tab) { Nav.tab(to) }.semantics { selected = on }.padding(vertical = 9.dp),
         Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally,
     ) {
@@ -381,7 +387,7 @@ private fun Saying() {
     AnimatedVisibility(text != null, enter = fadeIn() + scaleIn(Motion.move(), 0.9f), exit = fadeOut() + scaleOut(targetScale = 0.9f)) {
         Text(
             text ?: last,
-            Modifier.clip(CircleShape).background(c.inverseSurface).padding(horizontal = 22.dp, vertical = 14.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            Modifier.slab(CircleShape, c.inverseSurface).padding(horizontal = 22.dp, vertical = 14.dp).semantics { liveRegion = LiveRegionMode.Polite },
             color = c.inverseOnSurface, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
         )
     }
@@ -391,7 +397,7 @@ private fun Saying() {
 private fun Welcome(host: MainActivity) {
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(16.dp), Arrangement.spacedBy(12.dp)) {
-        BudsArt(Modifier.fillMaxWidth().height(260.dp).clip(LocalForm.current.shape(36)).background(c.primaryContainer), Mode.Anc, true, c.primary)
+        BudsArt(Modifier.fillMaxWidth().height(260.dp).slab(LocalForm.current.shape(36), c.primaryContainer), Mode.Anc, true, c.primary)
         Text("YoloBuds", Modifier.padding(start = 8.dp, top = 8.dp), style = MaterialTheme.typography.displaySmall)
         Text("Redmi Buds 5 без аккаунта и интернета", Modifier.padding(start = 8.dp), color = c.onSurfaceVariant, style = MaterialTheme.typography.titleLarge)
         Group {
